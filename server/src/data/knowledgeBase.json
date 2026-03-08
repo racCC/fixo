@@ -1,0 +1,102 @@
+[
+  {
+    "id": "kb-001",
+    "category": "network",
+    "title": "WiFi Not Connecting",
+    "keywords": ["wifi", "wireless", "internet", "not connecting", "no connection", "network", "router", "no internet access", "limited connectivity"],
+    "description": "Device cannot connect to WiFi network or shows limited/no internet access",
+    "resolution": "1. Toggle WiFi off and back on (Settings > Network)\n2. Forget the network and reconnect with correct password\n3. Restart your router/modem (unplug 30 seconds)\n4. Check if the issue affects other devices to isolate the fault\n5. Run Windows Network Troubleshooter (right-click network icon)\n6. Update your network adapter drivers via Device Manager\n7. Try releasing/renewing IP: open CMD as admin and run ipconfig /release then ipconfig /renew",
+    "steps": ["Toggle WiFi off/on", "Forget and reconnect to network", "Restart router/modem", "Check other devices", "Run network troubleshooter", "Update drivers", "Release/renew IP"],
+    "baseConfidence": 0.92
+  },
+  {
+    "id": "kb-002",
+    "category": "account",
+    "title": "Password Reset Request",
+    "keywords": ["password", "reset", "forgot", "locked out", "can't login", "login", "credentials", "sign in", "forgotten"],
+    "description": "User needs password reset or forgot their credentials",
+    "resolution": "1. Navigate to the login page and click 'Forgot Password'\n2. Enter your corporate email address\n3. Check your inbox AND spam/junk folder for the reset link\n4. Follow the link (valid for 15 minutes) and create a new password\n5. Password must be 8+ characters with uppercase, number, and special character\n6. Update saved passwords in your browser and password manager\n7. If you don't receive the email, contact IT helpdesk for manual reset",
+    "steps": ["Click Forgot Password on login page", "Enter corporate email", "Check inbox and spam", "Create new password", "Update password manager"],
+    "baseConfidence": 0.95
+  },
+  {
+    "id": "kb-003",
+    "category": "hardware",
+    "title": "Printer Offline / Not Printing",
+    "keywords": ["printer", "print", "offline", "not printing", "printing", "paper jam", "ink", "print queue", "spooler"],
+    "description": "Printer shows offline status or won't print documents",
+    "resolution": "1. Check the printer is powered on and all cables/USB are connected\n2. Open Settings > Devices > Printers, right-click your printer > Set as Default\n3. Clear the print queue: open the queue, select all jobs, and cancel them\n4. Restart the Print Spooler: open Services (services.msc), find Print Spooler, right-click > Restart\n5. Remove and reinstall the printer driver from manufacturer's website\n6. For network printers, verify the printer IP hasn't changed",
+    "steps": ["Check power and cables", "Set as default printer", "Clear print queue", "Restart Print Spooler service", "Reinstall printer driver"],
+    "baseConfidence": 0.88
+  },
+  {
+    "id": "kb-004",
+    "category": "network",
+    "title": "VPN Connection Issues",
+    "keywords": ["vpn", "virtual private network", "remote access", "tunnel", "cisco", "anyconnect", "pulse", "disconnecting", "remote work", "vpn client"],
+    "description": "VPN client cannot connect or keeps disconnecting during remote work",
+    "resolution": "1. Verify you have a stable internet connection first (browse a website)\n2. Restart the VPN client application completely (close from system tray)\n3. Double-check your VPN credentials (username and password)\n4. Try connecting on a different network (e.g., mobile hotspot)\n5. Temporarily disable your firewall/antivirus and retry\n6. Reinstall the VPN client from the IT portal\n7. Contact IT to verify your VPN access permissions are still active",
+    "steps": ["Check internet connection", "Fully restart VPN client", "Verify credentials", "Try mobile hotspot", "Disable firewall temporarily", "Reinstall VPN client"],
+    "baseConfidence": 0.85
+  },
+  {
+    "id": "kb-005",
+    "category": "hardware",
+    "title": "Slow Computer / Performance Issues",
+    "keywords": ["slow", "sluggish", "performance", "freezing", "hanging", "lag", "speed", "unresponsive", "CPU", "memory", "RAM", "taking long", "very slow"],
+    "description": "Computer running slowly, freezing, or taking a long time to respond",
+    "resolution": "1. Restart your computer to clear memory and pending updates\n2. Open Task Manager (Ctrl+Shift+Esc) and check CPU/Memory — close any resource-heavy processes\n3. Disable startup programs: Task Manager > Startup tab, disable non-essential apps\n4. Run Disk Cleanup: search for 'Disk Cleanup' in Start menu, clean up system files\n5. Check free disk space — keep at least 10-15% free\n6. Scan for malware with Windows Defender (Quick Scan)\n7. Check if Windows Update is running in the background and wait for it to finish",
+    "steps": ["Restart computer", "Check Task Manager", "Disable startup programs", "Run Disk Cleanup", "Check disk space", "Scan for malware"],
+    "baseConfidence": 0.82
+  },
+  {
+    "id": "kb-006",
+    "category": "software",
+    "title": "Email Not Syncing",
+    "keywords": ["email", "outlook", "not syncing", "not receiving", "sync", "mail", "inbox", "microsoft", "exchange", "emails not loading", "stuck"],
+    "description": "Email client not receiving or syncing new messages",
+    "resolution": "1. Check your internet connection is working\n2. In Outlook, click Send/Receive > Send/Receive All Folders (F9)\n3. Check your account settings: File > Account Settings > Repair\n4. Verify you're not over your mailbox quota (File > Mailbox Settings)\n5. Remove and re-add your email account (File > Account Settings > Remove, then Add)\n6. Repair Outlook: Control Panel > Programs > Office > Modify > Quick Repair\n7. Test on webmail (e.g., outlook.office.com) to isolate client vs server issue",
+    "steps": ["Check internet connection", "Manual send/receive (F9)", "Repair account settings", "Check mailbox quota", "Re-add email account", "Repair Outlook installation"],
+    "baseConfidence": 0.87
+  },
+  {
+    "id": "kb-007",
+    "category": "software",
+    "title": "Software Installation Request",
+    "keywords": ["install", "software", "application", "app", "download", "setup", "program", "license", "need software", "requesting"],
+    "description": "User requesting installation of a software application",
+    "resolution": "Software installation requests must go through the IT approval process:\n1. Check the approved software list in the IT portal first\n2. Submit a formal software request via the IT Service Portal (servicedesk.company.com)\n3. Include the software name, version, and business justification\n4. IT will review for licensing, security, and compatibility (typically 24-48 hours)\n5. Approved software will be deployed via remote management tools\n6. For urgent needs, flag your request as high priority and contact IT directly",
+    "steps": ["Check approved software list", "Submit IT portal request with justification", "Wait for IT review (24-48h)", "Approval triggers remote installation"],
+    "baseConfidence": 0.80
+  },
+  {
+    "id": "kb-008",
+    "category": "hardware",
+    "title": "Blue Screen of Death (BSOD)",
+    "keywords": ["blue screen", "bsod", "crash", "stop error", "system crash", "kernel", "memory management", "unexpected restart", "critical process died", "irql"],
+    "description": "Computer showing blue screen error codes and crashing",
+    "resolution": "BSOD errors require careful investigation:\n1. Note the exact error code shown on the blue screen (e.g., MEMORY_MANAGEMENT, IRQL_NOT_LESS_OR_EQUAL)\n2. Restart and check if it's a one-time event — if yes, monitor for recurrence\n3. Check Event Viewer (Win+R > eventvwr.msc) for Critical errors around the crash time\n4. Run Windows Memory Diagnostic (Win+R > mdsched.exe) to test RAM\n5. Update all drivers, especially graphics, chipset, and storage drivers\n6. Run System File Checker: open CMD as admin, run sfc /scannow\n7. If recurring, the minidump file (C:\\Windows\\Minidump) must be analyzed — please escalate to Level 2",
+    "steps": ["Note error code", "Check Event Viewer", "Run Memory Diagnostic", "Update all drivers", "Run SFC scan", "Escalate with minidump if recurring"],
+    "baseConfidence": 0.65
+  },
+  {
+    "id": "kb-009",
+    "category": "account",
+    "title": "Account Locked Out",
+    "keywords": ["locked", "account locked", "locked out", "too many attempts", "security", "active directory", "AD", "cannot login", "account disabled"],
+    "description": "User account is locked due to too many failed login attempts",
+    "resolution": "1. Wait 30 minutes for automatic unlock if your company policy allows it\n2. If urgent, contact the IT helpdesk immediately for manual unlock\n3. An IT admin will unlock your account via Active Directory\n4. Once unlocked, reset your password immediately to prevent re-lockout\n5. Check all devices (phone, tablet, laptop) for saved old credentials that may be causing repeated lockouts\n6. Disconnect from VPN before unlocking if you're remote",
+    "steps": ["Wait 30 minutes for auto-unlock OR contact IT", "IT unlocks via Active Directory", "Reset password immediately", "Update credentials on all devices", "Check VPN if remote"],
+    "baseConfidence": 0.93
+  },
+  {
+    "id": "kb-010",
+    "category": "hardware",
+    "title": "Monitor / Display Not Working",
+    "keywords": ["monitor", "display", "screen", "blank", "black screen", "flickering", "resolution", "HDMI", "no signal", "second screen", "dual monitor", "external display"],
+    "description": "Monitor not working, showing no signal, blank, or flickering",
+    "resolution": "1. Check all cable connections firmly at both the monitor and computer ends (HDMI/DisplayPort/VGA)\n2. Try a different cable or a different port on the back of your PC\n3. Press Win+P to cycle through display modes (PC screen only / Duplicate / Extend / Second screen only)\n4. Right-click desktop > Display Settings and check if the monitor is detected\n5. Update graphics/display drivers via Device Manager > Display Adapters\n6. Test the monitor with a different computer to determine if it's a monitor fault\n7. For dual monitors, try disconnecting one and reconnecting",
+    "steps": ["Check all cable connections", "Try different cable/port", "Press Win+P for display modes", "Check Display Settings", "Update display drivers", "Test with another computer"],
+    "baseConfidence": 0.85
+  }
+]
