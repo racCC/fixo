@@ -1,4 +1,4 @@
-# Fixo — AI Ticket Triage Agent
+# Fixo:AI Ticket Triage Agent
 
 An intelligent IT support ticket triage web app powered by GPT-4o with a multi-step ReAct agent loop.
 
