@@ -1,92 +1,143 @@
-# Fixo:AI Ticket Triage Agent
+# Fixo — AI-Powered Service Desk Automation for MSPs
 
-An intelligent IT support ticket triage web app powered by GPT-4o with a multi-step ReAct agent loop.
+Fixo is a SaaS platform that deploys specialized AI agents to handle the full IT ticket lifecycle for Managed Service Providers: triage, dispatch, resolution, documentation, and quality assurance — all autonomously.
 
-## How it works
+## Architecture
 
-When a ticket is submitted, the AI agent runs a 3-step agentic loop using OpenAI function calling:
-
-1. **CLASSIFY** — Detects intent (network / hardware / software / account) and urgency (low / medium / critical)
-2. **RESOLVE** — Searches a hardcoded knowledge base of 10 common MSP IT issues for a matching resolution
-3. **DECIDE** — If confidence >= 0.75, auto-resolves with a human-like reply. If < 0.75, escalates with a summary
-
-All tickets, decisions, confidence scores, and reasoning are persisted to MongoDB.
+```
+                           ┌─────────────────────────────────────────┐
+                           │           React Frontend (Vite)         │
+                           │  Clerk Auth │ React Router │ Recharts   │
+                           │                                         │
+                           │  /dashboard  /tickets  /technicians     │
+                           │  /knowledge-base  /settings             │
+                           └──────────────────┬──────────────────────┘
+                                              │ REST API
+                           ┌──────────────────▼──────────────────────┐
+                           │         Express Backend (Node.js)       │
+                           │  Clerk Middleware │ Multi-Tenant Auth    │
+                           │                                         │
+                           │  ┌─────────── Agent Pipeline ─────────┐ │
+                           │  │                                    │ │
+                           │  │  1. Triage Agent    → classify     │ │
+                           │  │  2. Dispatch Agent  → assign tech  │ │
+                           │  │  3. Resolution Agent→ solve/escal  │ │
+                           │  │  4. Documentation   → save to KB   │ │
+                           │  │  5. QA Agent        → score        │ │
+                           │  │                                    │ │
+                           │  └──────────────┬─────────────────────┘ │
+                           │                 │                       │
+                           │       ┌─────────▼─────────┐             │
+                           │       │   OpenAI GPT-4o   │             │
+                           │       └───────────────────┘             │
+                           └──────────────────┬──────────────────────┘
+                                              │
+                           ┌──────────────────▼──────────────────────┐
+                           │           MongoDB (Mongoose)            │
+                           │                                         │
+                           │  tenants │ users │ tickets │ knowledgebase│
+                           └─────────────────────────────────────────┘
+```
 
 ## Stack
 
-| Layer | Tech |
-|---|---|
-| Backend | Node.js + TypeScript + Express |
-| Frontend | React + TypeScript + Tailwind CSS (Vite) |
-| AI | OpenAI GPT-4o with function calling |
-| Database | MongoDB (Mongoose) |
+| Layer          | Tech                                         |
+| -------------- | -------------------------------------------- |
+| Frontend       | React 18 + TypeScript + Tailwind CSS (Vite)  |
+| Auth           | Clerk (frontend + backend SDK)               |
+| Backend        | Node.js + TypeScript + Express               |
+| AI             | OpenAI GPT-4o with function calling           |
+| Database       | MongoDB (Mongoose)                           |
+| Charts         | Recharts                                     |
 
-## Project structure
+## Project Structure
 
 ```
 fixo/
-├── client/               # React + Vite frontend
+├── client/                    # React + Vite frontend
 │   └── src/
-│       ├── components/   # TicketForm, ResponseCard, TicketHistory, DemoButtons
-│       ├── types/        # Shared TypeScript types
-│       └── App.tsx
-├── server/               # Express backend
+│       ├── layouts/           # ProtectedLayout (sidebar + auth gate)
+│       ├── pages/             # Dashboard, Tickets, Technicians, KB, Settings
+│       ├── lib/               # API helper with Clerk token injection
+│       ├── types/             # TypeScript interfaces
+│       ├── App.tsx            # Route definitions
+│       └── main.tsx           # ClerkProvider + BrowserRouter
+├── server/                    # Express backend
 │   └── src/
-│       ├── agent/        # agentLoop.ts (ReAct loop) + knowledgeBase.ts
-│       ├── data/         # knowledgeBase.json (10 IT issues)
-│       ├── models/       # Mongoose Ticket model
-│       ├── routes/       # tickets.ts (POST + GET /api/tickets)
-│       └── index.ts
-├── .env.example
+│       ├── agent/
+│       │   ├── agents/        # 5 specialized AI agents
+│       │   ├── pipeline.ts    # Orchestrator (runs agents in sequence)
+│       │   ├── agentLoop.ts   # Legacy ReAct loop (kept for reference)
+│       │   └── knowledgeBase.ts # KB search algorithm
+│       ├── data/              # Static knowledgeBase.json (10 IT issues)
+│       ├── middleware/        # Clerk auth + API key auth
+│       ├── models/            # Tenant, User, Ticket, KnowledgeBase
+│       ├── routes/            # tickets, technicians, intake, analytics, KB, settings
+│       ├── seed.ts            # Mock technician seeder
+│       └── index.ts           # Server entry point
 └── README.md
 ```
+
+## Agent Pipeline
+
+Every ticket flows through 5 specialized AI agents:
+
+| # | Agent           | Purpose                                                    |
+|---|-----------------|-------------------------------------------------------------|
+| 1 | Triage Agent    | Classifies category/urgency, cleans title, detects vagueness |
+| 2 | Dispatch Agent  | Assigns to best-fit technician by skills + load              |
+| 3 | Resolution Agent| Searches KB, auto-resolves (>=75% confidence) or escalates   |
+| 4 | Documentation   | Generates structured summary, saves to KB for learning loop  |
+| 5 | QA Agent        | Scores response time, quality, and clarity (1-10)            |
 
 ## Prerequisites
 
 - Node.js 18+
-- MongoDB running locally (or a MongoDB Atlas URI)
+- MongoDB (local or Atlas)
 - OpenAI API key with GPT-4o access
+- Clerk account (free tier works)
 
 ## Setup
 
-### 1. Clone and install dependencies
-
-```bash
-# Install root dev dependencies (concurrently)
-npm install
-
-# Install server dependencies
-cd server && npm install
-
-# Install client dependencies
-cd ../client && npm install
-```
-
-Or use the shortcut from the root:
+### 1. Install dependencies
 
 ```bash
 npm run install:all
 ```
 
-### 2. Configure environment variables
+### 2. Set up Clerk
 
-Copy the example env file and fill in your values:
+1. Create a free account at [clerk.com](https://clerk.com)
+2. Create a new application in the Clerk dashboard
+3. Copy your **Publishable Key** and **Secret Key**
 
-```bash
-cp .env.example server/.env
-```
+### 3. Configure environment variables
 
-Edit `server/.env`:
-
+**Backend** — `server/.env`:
 ```env
-OPENAI_API_KEY=sk-your-openai-api-key-here
+OPENAI_API_KEY=sk-your-openai-api-key
 MONGODB_URI=mongodb://localhost:27017/fixo
 PORT=3001
+CLERK_SECRET_KEY=sk_test_your-clerk-secret-key
 ```
 
-### 3. Start the development servers
+**Frontend** — `client/.env`:
+```env
+VITE_CLERK_PUBLISHABLE_KEY=pk_test_your-clerk-publishable-key
+```
 
-From the project root, run both servers concurrently:
+### 4. Seed mock technicians
+
+After starting the server at least once (so the DB is created), seed technicians:
+
+```bash
+cd server
+npx ts-node-dev src/seed.ts
+```
+
+This creates 5 technicians: Alex Chen (network/hardware), Sarah Kim (software/account), Mike Johnson (network/software), Emily Davis (hardware/other), James Wilson (account/network).
+
+### 5. Start development servers
 
 ```bash
 npm run dev
@@ -95,79 +146,54 @@ npm run dev
 - Frontend: http://localhost:5173
 - Backend API: http://localhost:3001
 
-Or run them separately:
+## API Endpoints
 
-```bash
-npm run dev:server   # Express API on :3001
-npm run dev:client   # Vite dev server on :5173
-```
+### Authenticated (Clerk Bearer token)
 
-## API endpoints
+| Method | Endpoint                 | Description                          |
+|--------|--------------------------|--------------------------------------|
+| POST   | /api/tickets             | Submit new ticket (runs full pipeline)|
+| GET    | /api/tickets             | List tickets (with filters/pagination)|
+| GET    | /api/tickets/:id         | Ticket detail with agent chain        |
+| PATCH  | /api/tickets/:id         | Update ticket status/assignment       |
+| GET    | /api/technicians         | List technicians                      |
+| POST   | /api/technicians         | Add technician                        |
+| PATCH  | /api/technicians/:id     | Update technician                     |
+| DELETE | /api/technicians/:id     | Deactivate technician                 |
+| GET    | /api/analytics           | Dashboard analytics                   |
+| GET    | /api/knowledge-base      | List KB entries                       |
+| GET    | /api/knowledge-base/:id  | KB entry detail                       |
+| DELETE | /api/knowledge-base/:id  | Delete KB entry                       |
+| GET    | /api/settings            | Get tenant settings                   |
+| PATCH  | /api/settings            | Update tenant settings                |
 
-### `POST /api/tickets`
+### External Integration (API key via `x-api-key` header)
 
-Submit a new ticket. Runs the full agent loop and returns the decision.
+| Method | Endpoint               | Description                          |
+|--------|------------------------|--------------------------------------|
+| POST   | /api/intake            | Submit ticket from external PSA       |
 
-**Request body:**
-```json
-{
-  "title": "Cannot connect to office WiFi",
-  "description": "My laptop shows no internet access..."
-}
-```
+### Simulated Channels (Clerk auth)
 
-**Response:**
-```json
-{
-  "ticket": {
-    "_id": "...",
-    "title": "Cannot connect to office WiFi",
-    "category": "network",
-    "urgency": "medium",
-    "status": "resolved",
-    "action": "resolve",
-    "confidence": 0.87,
-    "reply": "Hi! I can help you with this WiFi issue...",
-    "reasoning": "The ticket describes a classic WiFi connectivity issue...",
-    "resolution": "1. Toggle WiFi off and back on...",
-    "matchedKbIssue": "WiFi Not Connecting",
-    "createdAt": "2025-01-01T00:00:00.000Z"
-  }
-}
-```
+| Method | Endpoint               | Description                          |
+|--------|------------------------|--------------------------------------|
+| POST   | /api/simulate-email    | Simulate email ticket intake          |
 
-### `GET /api/tickets`
+## Database Collections
 
-Returns the last 50 tickets sorted by most recent.
+| Collection     | Purpose                                    |
+|----------------|--------------------------------------------|
+| tenants        | Organizations, API keys, settings           |
+| users          | Technicians/admins with skills and load     |
+| tickets        | Tickets with full agent chain and QA scores |
+| knowledgebase  | Auto-documented resolutions (learning loop) |
 
-```json
-{
-  "tickets": [...]
-}
-```
+## Multi-Tenancy
 
-## Knowledge base
+Every authenticated request is scoped to a tenant. On first login, Clerk auto-provisions a tenant record. All data queries filter by `tenantId` for isolation.
 
-The agent searches `server/src/data/knowledgeBase.json` which contains 10 common MSP IT issues:
+## Ticket Intake Channels
 
-| ID | Category | Issue |
-|---|---|---|
-| kb-001 | Network | WiFi Not Connecting |
-| kb-002 | Account | Password Reset Request |
-| kb-003 | Hardware | Printer Offline |
-| kb-004 | Network | VPN Connection Issues |
-| kb-005 | Hardware | Slow Computer / Performance |
-| kb-006 | Software | Email Not Syncing |
-| kb-007 | Software | Software Installation Request |
-| kb-008 | Hardware | Blue Screen of Death (BSOD) |
-| kb-009 | Account | Account Locked Out |
-| kb-010 | Hardware | Monitor / Display Issues |
-
-## Demo tickets
-
-The frontend includes 5 quick-fill demo buttons for testing:
-- WiFi Issue
-- BSOD Crash
-- Password Reset
-- VPN Drops
-- Slow PC
+1. **Web Form** — Dashboard UI at /tickets
+2. **REST API** — `POST /api/intake` with `x-api-key` header
+3. **Email Simulation** — `POST /api/simulate-email` with `{ from, subject, body }`

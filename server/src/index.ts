@@ -2,23 +2,32 @@ import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
 import mongoose from 'mongoose';
+import { requireAuth } from './middleware/auth';
 import ticketRoutes from './routes/tickets';
+import technicianRoutes from './routes/technicians';
+import intakeRoutes from './routes/intake';
+import analyticsRoutes from './routes/analytics';
+import knowledgeBaseRoutes from './routes/knowledgeBase';
+import settingsRoutes from './routes/settings';
+import reviewRoutes from './routes/review';
 
 const app = express();
 const PORT = process.env.PORT ?? 3001;
 const MONGODB_URI = process.env.MONGODB_URI ?? 'mongodb://localhost:27017/fixo';
 
 // Middleware
+const CORS_ORIGINS: (string | RegExp)[] = [
+  'http://localhost:5173',
+  ...(process.env.CLIENT_URL ? [process.env.CLIENT_URL] : []),
+];
+
 app.use(cors({
-  origin: ['http://localhost:5173', /\.vercel\.app$/],
+  origin: CORS_ORIGINS,
   credentials: true,
 }));
 app.use(express.json({ limit: '100kb' }));
 
-// Routes
-app.use('/api/tickets', ticketRoutes);
-
-// Health check
+// Public routes
 app.get('/health', (_req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
@@ -27,6 +36,18 @@ app.get('/health', (_req, res) => {
 app.get('/.well-known/appspecific/com.chrome.devtools.json', (_req, res) => {
   res.json({});
 });
+
+// Intake routes use mixed auth (API key + Clerk) — handles its own middleware
+// Mounted at /api so that /api/intake and /api/simulate-email both resolve
+app.use('/api', intakeRoutes);
+
+// Authenticated routes — requireAuth applied at the router level
+app.use('/api/tickets', requireAuth, ticketRoutes);
+app.use('/api/technicians', requireAuth, technicianRoutes);
+app.use('/api/analytics', requireAuth, analyticsRoutes);
+app.use('/api/knowledge-base', requireAuth, knowledgeBaseRoutes);
+app.use('/api/settings', requireAuth, settingsRoutes);
+app.use('/api/review', requireAuth, reviewRoutes);
 
 // Connect to MongoDB and start server
 async function start() {
